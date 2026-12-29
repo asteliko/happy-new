@@ -11,7 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* Базовый сброс и блокировка выделения / случайного скролла */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -34,7 +33,6 @@
       touch-action: manipulation;
     }
 
-    /* Контейнер открытки: 440x956 на десктопе, 100dvh на мобильных */
     #app {
       position: relative;
       width: 100%;
@@ -55,7 +53,6 @@
       }
     }
 
-    /* Слой со слайдами */
     #slides-stage {
       position: absolute;
       inset: 0;
@@ -77,7 +74,6 @@
       will-change: opacity, transform;
     }
 
-    /* Мягкий slide-up для кадров с названием медали */
     .slide.effect-slide-up {
       transform: translateY(28px) scale(1.01);
     }
@@ -102,63 +98,6 @@
       -webkit-user-drag: none;
     }
 
-    /* Стильная заглушка на случай, если ./images/X.jpg ещё не загружена */
-    .slide-fallback {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 36px 28px 140px;
-      background: radial-gradient(circle at 50% 35%, #c91830 0%, #5c0612 65%, #2a0207 100%);
-      color: #fff;
-    }
-
-    .fallback-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-      backdrop-filter: blur(8px);
-    }
-
-    .fallback-title {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 12px;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .fallback-desc {
-      font-size: 15px;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, 0.85);
-      max-width: 310px;
-      background: rgba(0, 0, 0, 0.22);
-      padding: 14px 18px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .fallback-path {
-      margin-top: 16px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.55);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    /* Тонкий индикатор прогресса сверху */
     .progress-bar-wrap {
       position: absolute;
       top: max(12px, env(safe-area-inset-top));
@@ -180,7 +119,6 @@
       transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Слой со снегом (pointer-events: none чтобы не мешать кликам) */
     #snow-canvas {
       position: absolute;
       inset: 0;
@@ -190,7 +128,6 @@
       pointer-events: none;
     }
 
-    /* Контейнер для кнопки внизу */
     .controls-layer {
       position: absolute;
       left: 0;
@@ -205,7 +142,6 @@
       pointer-events: none;
     }
 
-    /* Кнопка в стиле Glassmorphism (жидкое стекло) по референсу */
     .glass-btn {
       position: relative;
       display: inline-flex;
@@ -233,7 +169,6 @@
                   background 0.2s ease;
     }
 
-    /* Тонкая градиентная обводка: от белого слева к полупрозрачному серому справа */
     .glass-btn::before {
       content: "";
       position: absolute;
@@ -261,329 +196,4 @@
 
     .glass-btn.visible:active {
       transform: scale(0.95);
-      background: rgba(28, 28, 32, 0.68);
-    }
-
-    /* Незаметная кнопка повтора для финального 34-го слайда */
-    .glass-btn.subtle {
-      min-width: auto;
-      padding: 9px 20px;
-      font-size: 13px;
-      font-weight: 500;
-      background: rgba(18, 18, 20, 0.36);
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    /* Точка статуса автозагрузки (только при необходимости) */
-    #preloader-hint {
-      position: absolute;
-      top: 22px;
-      right: 18px;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.65);
-      z-index: 25;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    #preloader-hint.show { opacity: 1; }
-  </style>
-</head>
-<body>
-  <main id="app" aria-label="Новогодняя открытка для Дани">
-    <!-- Тонкий прогресс-бар -->
-    <div class="progress-bar-wrap" aria-hidden="true">
-      <div class="progress-bar-fill" id="progress-fill"></div>
-    </div>
-
-    <div id="preloader-hint">Загрузка кадров...</div>
-
-    <!-- Сцена для слайдов -->
-    <div id="slides-stage"></div>
-
-    <!-- Анимация падающего снега -->
-    <canvas id="snow-canvas"></canvas>
-
-    <!-- Слой с кнопкой -->
-    <div class="controls-layer">
-      <button type="button" id="action-btn" class="glass-btn" aria-live="polite">
-        Начнём?
-      </button>
-    </div>
-  </main>
-
-  <script>
-    /**
-     * КОНФИГУРАЦИЯ ВСЕХ 34 СЛАЙДОВ
-     * Легко меняй:
-     * - src: путь к картинке
-     * - delay: задержка перед автопереходом в миллисекундах (null = ждём клик)
-     * - button: текст кнопки (null = без кнопки)
-     * - effect: 'fade' | 'slide-up'
-     * - title / desc: текст для стильной заглушки, если файл ещё не загружен
-     */
-    const SLIDES = [
-      // Обложка / прелоадер
-      { id: 1,  src: './images/1.jpg',  delay: null, button: 'Начнём?', effect: 'fade',     title: 'Красная ёлочка', desc: 'Обложка и прелоадер открытки со снегом' },
-
-      // Вступление
-      { id: 2,  src: './images/2.jpg',  delay: 1200, button: null,      effect: 'fade',     title: 'Привет от символа года', desc: 'Лошадка машет лапкой-копытцем' },
-      { id: 3,  src: './images/3.jpg',  delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Лошадка говорит', desc: 'Привет! Я — символ твоего 2026 года. Хочу лично подвести итоги...' },
-
-      // Серия 1: Супер водитель
-      { id: 4,  src: './images/4.jpg',  delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #1', desc: 'Появляется медаль «Супер водитель»' },
-      { id: 5,  src: './images/5.jpg',  delay: 1800, button: null,      effect: 'slide-up', title: 'СУПЕР ВОДИТЕЛЬ', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 6,  src: './images/6.jpg',  delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Водитель', desc: 'Сколько тысяч километров намотано за рулём: Анапа — Златоуст — Екатеринбург!' },
-
-      // Серия 2: Своего рода грузовичок
-      { id: 7,  src: './images/7.jpg',  delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #2', desc: 'Появляется медаль с грузовичком' },
-      { id: 8,  src: './images/8.jpg',  delay: 1800, button: null,      effect: 'slide-up', title: 'СВОЕГО РОДА ГРУЗОВИЧОК', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 9,  src: './images/9.jpg',  delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Прицеп', desc: 'Впервые водил машину с прицепом и перевёз всю вашу жизнь на Урал!' },
-
-      // Серия 3: Всадник без страха
-      { id: 10, src: './images/10.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #3', desc: 'Появляется медаль со шлемом' },
-      { id: 11, src: './images/11.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'ВСАДНИК БЕЗ СТРАХА', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 12, src: './images/12.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Категория А', desc: 'Открыл категорию А и сдал все экзамены с первого раза. ГОРЖУСЬ!' },
-
-      // Серия 4: Стальной характер
-      { id: 13, src: './images/13.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #4', desc: 'Появляется медаль с бицепсом' },
-      { id: 14, src: './images/14.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'СТАЛЬНОЙ ХАРАКТЕР', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 15, src: './images/15.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Гвозди и гиря', desc: 'Одно дело встать на гвозди, а вот ещё и гирю тягать — это сильно!' },
-
-      // Серия 5: Ногав года
-      { id: 16, src: './images/16.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #5', desc: 'Появляется медаль с тату-машинкой' },
-      { id: 17, src: './images/17.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'НОГАВ ГОДА', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 18, src: './images/18.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Тату-ногав', desc: 'Отдельный респект за новый тату-ногав. Осуществил мечту!' },
-
-      // Серия 6: Здоровье +100%
-      { id: 19, src: './images/19.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #6', desc: 'Появляется медаль с волной и солнцем' },
-      { id: 20, src: './images/20.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'ЗДОРОВЬЕ +100%', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 21, src: './images/21.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: У моря', desc: 'Много гуляли у моря — здоровья от запаха камки впитали +100%' },
-
-      // Серия 7: Возвращение легенды
-      { id: 22, src: './images/22.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #7', desc: 'Появляется медаль с ракетками' },
-      { id: 23, src: './images/23.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'ВОЗВРАЩЕНИЕ ЛЕГЕНДЫ', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 24, src: './images/24.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Пинг-понг', desc: 'Снова взял в руки ракетку, и кажется, навыки никуда не делись!' },
-
-      // Серия 8: Без мам, пап и ипотеки
-      { id: 25, src: './images/25.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #8', desc: 'Появляется медаль с ключами' },
-      { id: 26, src: './images/26.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'БЕЗ МАМ, ПАП И ИПОТЕКИ', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 27, src: './images/27.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Своя квартира', desc: 'Ты купил квартиру там, где раньше и не мечтал. Поздравляю!' },
-
-      // Интрига
-      { id: 28, src: './images/28.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Секрет...', desc: 'Кажется это еще не всё....' },
-
-      // Серия 9: Муж года
-      { id: 29, src: './images/29.jpg', delay: 1200, button: null,      effect: 'fade',     title: 'Медаль #9', desc: 'Появляется медаль с короной' },
-      { id: 30, src: './images/30.jpg', delay: 1800, button: null,      effect: 'slide-up', title: 'МУЖ ГОДА', desc: 'Медаль поднимается вверх и появляется название' },
-      { id: 31, src: './images/31.jpg', delay: null, button: 'Дальше',  effect: 'slide-up', title: 'Итог: Главная роль', desc: 'По секрету узнал у жены: ты — самый лучший муж во всём свете!' },
-
-      // Финал
-      { id: 32, src: './images/32.jpg', delay: null, button: 'Дальше',         effect: 'fade',     title: 'Конь и козлик', desc: 'Передача эстафеты новому символу года' },
-      { id: 33, src: './images/33.jpg', delay: null, button: 'Открыть письмо', effect: 'fade',     title: 'С Новым годом!', desc: 'Дед Мороз и золотая надпись' },
-      { id: 34, src: './images/34.jpg', delay: null, button: 'Смотреть сначала', effect: 'slide-up', title: 'Письмо для Дани', desc: 'Финальное письмо от Деда Мороза', subtleBtn: true, restartOnClick: true }
-    ];
-
-    (function initCardApp() {
-      const stage = document.getElementById('slides-stage');
-      const actionBtn = document.getElementById('action-btn');
-      const progressFill = document.getElementById('progress-fill');
-      const preloaderHint = document.getElementById('preloader-hint');
-
-      let currentIndex = -1;
-      let autoTimer = null;
-      const slideElements = [];
-
-      // 1. Создаём DOM для всех слайдов с предзагрузкой и fallback-заглушками
-      let loadedCount = 0;
-      preloaderHint.classList.add('show');
-
-      SLIDES.forEach((slideData, idx) => {
-        const el = document.createElement('div');
-        el.className = 'slide';
-        if (slideData.effect === 'slide-up') {
-          el.classList.add('effect-slide-up');
-        }
-        el.dataset.index = idx;
-
-        // Заглушка (видна, если картинка не загрузилась)
-        const fallback = document.createElement('div');
-        fallback.className = 'slide-fallback';
-        fallback.innerHTML = `
-          <div class="fallback-badge">Кадр ${slideData.id} / ${SLIDES.length}</div>
-          <div class="fallback-title">${slideData.title}</div>
-          <div class="fallback-desc">${slideData.desc}</div>
-          <div class="fallback-path">${slideData.src}</div>
-        `;
-        el.appendChild(fallback);
-
-        // Сама картинка
-        const img = document.createElement('img');
-        img.src = slideData.src;
-        img.alt = slideData.title;
-        img.decoding = 'async';
-        img.loading = idx < 5 ? 'eager' : 'auto';
-        img.style.display = 'none';
-
-        img.onload = () => {
-          img.style.display = 'block';
-          fallback.style.display = 'none';
-          onAssetDone();
-        };
-        img.onerror = () => {
-          // Оставляем стильную заглушку
-          onAssetDone();
-        };
-
-        el.appendChild(img);
-        stage.appendChild(el);
-        slideElements.push(el);
-      });
-
-      function onAssetDone() {
-        loadedCount++;
-        if (loadedCount >= Math.min(3, SLIDES.length)) {
-          preloaderHint.classList.remove('show');
-        }
-      }
-
-      // 2. Показ конкретного слайда
-      function goToSlide(index) {
-        if (index < 0 || index >= SLIDES.length) return;
-
-        // Сбрасываем предыдущий таймер автоперехода
-        if (autoTimer) {
-          clearTimeout(autoTimer);
-          autoTimer = null;
-        }
-
-        // Скрываем кнопку на время перехода
-        actionBtn.classList.remove('visible', 'subtle');
-
-        // Переключаем классы слайдов
-        if (currentIndex >= 0 && slideElements[currentIndex]) {
-          const prevEl = slideElements[currentIndex];
-          prevEl.classList.remove('active');
-          prevEl.classList.add('leaving');
-          setTimeout(() => prevEl.classList.remove('leaving'), 750);
-        }
-
-        currentIndex = index;
-        const slideData = SLIDES[currentIndex];
-        const nextEl = slideElements[currentIndex];
-
-        // Принудительный reflow для плавного старта transition
-        void nextEl.offsetWidth;
-        nextEl.classList.add('active');
-
-        // Обновляем верхний прогресс-бар
-        const pct = ((currentIndex + 1) / SLIDES.length) * 100;
-        progressFill.style.width = `${pct}%`;
-
-        // Если задана кнопка — плавно показываем её
-        if (slideData.button) {
-          actionBtn.textContent = slideData.button;
-          if (slideData.subtleBtn) {
-            actionBtn.classList.add('subtle');
-          }
-          // Небольшая задержка, чтобы кнопка появилась красиво после появления кадра
-          const btnDelay = currentIndex === 0 ? 350 : 450;
-          setTimeout(() => {
-            if (currentIndex === index) {
-              actionBtn.classList.add('visible');
-            }
-          }, btnDelay);
-        }
-
-        // Если задан автопереход — запускаем таймер
-        if (typeof slideData.delay === 'number' && slideData.delay > 0) {
-          autoTimer = setTimeout(() => {
-            goToSlide(currentIndex + 1);
-          }, slideData.delay);
-        }
-      }
-
-      // 3. Обработка нажатия на кнопку
-      actionBtn.addEventListener('click', () => {
-        const currentSlide = SLIDES[currentIndex];
-        if (!currentSlide) return;
-
-        if (currentSlide.restartOnClick) {
-          goToSlide(0);
-        } else {
-          goToSlide(currentIndex + 1);
-        }
-      });
-
-      // Запускаем первый кадр
-      goToSlide(0);
-
-      // 4. Анимация падающего снега на Canvas
-      initSnow();
-    })();
-
-    function initSnow() {
-      const canvas = document.getElementById('snow-canvas');
-      const ctx = canvas.getContext('2d');
-      let width = 0;
-      let height = 0;
-      const flakes = [];
-      const FLAKES_COUNT = 55;
-
-      function resize() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        width = canvas.width = Math.max(1, Math.floor(rect.width));
-        height = canvas.height = Math.max(1, Math.floor(rect.height));
-      }
-
-      function createFlake(randomY = true) {
-        return {
-          x: Math.random() * width,
-          y: randomY ? Math.random() * height : -10,
-          r: Math.random() * 2.4 + 0.9,
-          speedY: Math.random() * 0.85 + 0.35,
-          speedX: (Math.random() - 0.5) * 0.45,
-          wobble: Math.random() * Math.PI * 2,
-          wobbleSpeed: Math.random() * 0.02 + 0.008,
-          opacity: Math.random() * 0.55 + 0.25
-        };
-      }
-
-      resize();
-      window.addEventListener('resize', resize);
-
-      for (let i = 0; i < FLAKES_COUNT; i++) {
-        flakes.push(createFlake(true));
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, width, height);
-
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.wobble += f.wobbleSpeed;
-          f.x += f.speedX + Math.sin(f.wobble) * 0.28;
-          f.y += f.speedY;
-
-          if (f.y > height + 10) {
-            flakes[i] = createFlake(false);
-          } else if (f.x > width + 10) {
-            f.x = -10;
-          } else if (f.x < -10) {
-            f.x = width + 10;
-          }
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-          ctx.fill();
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    }
-  </script>
-</body>
-</html>
+      background: rgba(28, 28, 32, 0.
