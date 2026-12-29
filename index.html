@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>С Новым годом, Даня! 2026 → 2027</title>
+
+  <!-- Подключаем шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0507;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      max-height: 956px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #b80c24 0%, #5a040f 100%);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 460px) and (min-height: 700px) {
+      #app {
+        border-radius: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        height: min(956px, 94dvh);
+        width: calc(min(956px, 94dvh) * (440 / 956));
+      }
+    }
+
+    #slides-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .slide.effect-slide-up {
+      transform: translateY(28px) scale(1.01);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+
+    .slide.leaving {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.99);
+      z-index: 1;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      -webkit-user-drag: none;
+    }
+
+    .progress-bar-wrap {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      z-index: 20;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65), #ffffff);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .controls-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: max(28px, env(safe-area-inset-bottom, 24px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .glass-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+      padding: 15px 38px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(18, 18, 20, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease;
+    }
+
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.45) 35%,
+        rgba(180, 180, 180, 0.22) 70%,
+        rgba(130, 130, 130, 0.15) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-btn.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .glass-btn.visible:active {
+      transform: scale(0.95);
+      background: rgba(28, 28, 32, 0.68);
+    }
+
+    .glass-btn.subtle {
+      min-width: auto;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(18, 18, 20, 0.36);
+      color: rgba(255, 255, 255, 0.88);
+    }
+  </style>
+</head>
+<body>
+  <main id="app" aria-label="Новогодняя открытка для Дани">
+    <div class="progress-bar-wrap" aria-hidden="true">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+
+    <div id="slides-stage"></div>
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="controls-layer">
+      <button type="button" id="action-btn" class="glass-btn" aria-live="polite">
+        Начнём?
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const SLIDES = [
+      // Обложка / прелоадер
+      { id: 1,  src: './images/1.png',  delay: null, button: 'Начнём?', effect: 'fade' },
+
+      // Вступление
+      { id: 2,  src: './images/2.png',  delay: 1200, button: null,      effect: 'fade' },
+      { id: 3,  src: './images/3.png',  delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 1: Супер водитель
+      { id: 4,  src: './images/4.png',  delay: 1200, button: null,      effect: 'fade' },
+      { id: 5,  src: './images/5.png',  delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 6,  src: './images/6.png',  delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 2: Своего рода грузовичок
+      { id: 7,  src: './images/7.png',  delay: 1200, button: null,      effect: 'fade' },
+      { id: 8,  src: './images/8.png',  delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 9,  src: './images/9.png',  delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 3: Всадник без страха
+      { id: 10, src: './images/10.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 11, src: './images/11.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 12, src: './images/12.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 4: Стальной характер
+      { id: 13, src: './images/13.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 14, src: './images/14.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 15, src: './images/15.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 5: Ногав года
+      { id: 16, src: './images/16.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 17, src: './images/17.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 18, src: './images/18.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 6: Здоровье +100%
+      { id: 19, src: './images/19.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 20, src: './images/20.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 21, src: './images/21.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 7: Возвращение легенды
+      { id: 22, src: './images/22.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 23, src: './images/23.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 24, src: './images/24.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 8: Без мам, пап и ипотеки
+      { id: 25, src: './images/25.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 26, src: './images/26.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 27, src: './images/27.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Интрига
+      { id: 28, src: './images/28.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Серия 9: Муж года
+      { id: 29, src: './images/29.png', delay: 1200, button: null,      effect: 'fade' },
+      { id: 30, src: './images/30.png', delay: 1800, button: null,      effect: 'slide-up' },
+      { id: 31, src: './images/31.png', delay: null, button: 'Дальше',  effect: 'slide-up' },
+
+      // Финал
+      { id: 32, src: './images/32.png', delay: null, button: 'Дальше',           effect: 'fade' },
+      { id: 33, src: './images/33.png', delay: null, button: 'Открыть письмо',   effect: 'fade' },
+      { id: 34, src: './images/34.png', delay: null, button: 'Смотреть сначала', effect: 'slide-up', subtleBtn: true, restartOnClick: true }
+    ];
+
+    (function initCardApp() {
+      const stage = document.getElementById('slides-stage');
+      const actionBtn = document.getElementById('action-btn');
+      const progressFill = document.getElementById('progress-fill');
+
+      let currentIndex = -1;
+      let autoTimer = null;
+      const slideElements = [];
+
+      SLIDES.forEach((slideData, idx) => {
+        const el = document.createElement('div');
+        el.className = 'slide';
+        if (slideData.effect === 'slide-up') {
+          el.classList.add('effect-slide-up');
+        }
+        el.dataset.index = idx;
+
+        const img = document.createElement('img');
+        img.src = slideData.src;
+        img.alt = `Слайд ${slideData.id}`;
+        img.decoding = 'async';
+        img.loading = idx < 5 ? 'eager' : 'auto';
+
+        el.appendChild(img);
+        stage.appendChild(el);
+        slideElements.push(el);
+      });
+
+      function goToSlide(index) {
+        if (index < 0 || index >= SLIDES.length) return;
+
+        if (autoTimer) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+
+        actionBtn.classList.remove('visible', 'subtle');
+
+        if (currentIndex >= 0 && slideElements[currentIndex]) {
+          const prevEl = slideElements[currentIndex];
+          prevEl.classList.remove('active');
+          prevEl.classList.add('leaving');
+          setTimeout(() => prevEl.classList.remove('leaving'), 750);
+        }
+
+        currentIndex = index;
+        const slideData = SLIDES[currentIndex];
+        const nextEl = slideElements[currentIndex];
+
+        void nextEl.offsetWidth;
+        nextEl.classList.add('active');
+
+        const pct = ((currentIndex + 1) / SLIDES.length) * 100;
+        progressFill.style.width = `${pct}%`;
+
+        if (slideData.button) {
+          actionBtn.textContent = slideData.button;
+          if (slideData.subtleBtn) {
+            actionBtn.classList.add('subtle');
+          }
+          const btnDelay = currentIndex === 0 ? 350 : 450;
+          setTimeout(() => {
+            if (currentIndex === index) {
+              actionBtn.classList.add('visible');
+            }
+          }, btnDelay);
+        }
+
+        if (typeof slideData.delay === 'number' && slideData.delay > 0) {
+          autoTimer = setTimeout(() => {
+            goToSlide(currentIndex + 1);
+          }, slideData.delay);
+        }
+      }
+
+      actionBtn.addEventListener('click', () => {
+        const currentSlide = SLIDES[currentIndex];
+        if (!currentSlide) return;
+
+        if (currentSlide.restartOnClick) {
+          goToSlide(0);
+        } else {
+          goToSlide(currentIndex + 1);
+        }
+      });
+
+      goToSlide(0);
+      initSnow();
+    })();
+
+    function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      const flakes = [];
+      const FLAKES_COUNT = 55;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = canvas.width = Math.max(1, Math.floor(rect.width));
+        height = canvas.height = Math.max(1, Math.floor(rect.height));
+      }
+
+      function createFlake(randomY = true) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -10,
+          r: Math.random() * 2.4 + 0.9,
+          speedY: Math.random() * 0.85 + 0.35,
+          speedX: (Math.random() - 0.5) * 0.45,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.02 + 0.008,
+          opacity: Math.random() * 0.55 + 0.25
+        };
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < FLAKES_COUNT; i++) {
+        flakes.push(createFlake(true));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.wobble += f.wobbleSpeed;
+          f.x += f.speedX + Math.sin(f.wobble) * 0.28;
+          f.y += f.speedY;
+
+          if (f.y > height + 10) {
+            flakes[i] = createFlake(false);
+          } else if (f.x > width + 10) {
+            f.x = -10;
+          } else if (f.x < -10) {
+            f.x = width + 10;
+          }
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
