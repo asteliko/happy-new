@@ -141,6 +141,7 @@
       overflow: hidden;
     }
 
+    /* Неактивные слайды скрыты (display: none), чтобы не перегружать память телефона */
     .slide {
       position: absolute;
       inset: 0;
@@ -148,10 +149,17 @@
       height: 100%;
       opacity: 0;
       pointer-events: none;
+      display: none;
       transform: scale(1.02);
       transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
+    }
+
+    .slide.preparing,
+    .slide.active,
+    .slide.leaving,
+    .slide.underlay {
+      display: block;
     }
 
     .slide.effect-slide-up {
@@ -167,6 +175,13 @@
       opacity: 1;
       transform: translateY(0) scale(1);
       z-index: 2;
+    }
+
+    .slide.underlay {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: none;
+      z-index: 1;
     }
 
     .slide.leaving {
@@ -313,7 +328,6 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #ffffff;
-      font-size: 20px;
       cursor: pointer;
       opacity: 0;
       transform: translateY(16px) scale(0.92);
@@ -322,6 +336,12 @@
                   transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                   background 0.2s ease;
       flex-shrink: 0;
+      padding: 0;
+    }
+
+    .back-btn svg {
+      display: block;
+      transform: translateX(-1px);
     }
 
     .back-btn.visible {
@@ -368,7 +388,11 @@
     <canvas id="snow-canvas"></canvas>
 
     <div class="controls-layer">
-      <button type="button" id="back-btn" class="back-btn" aria-label="Назад">←</button>
+      <button type="button" id="back-btn" class="back-btn" aria-label="Назад">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
       <button type="button" id="action-btn" class="glass-btn" aria-live="polite">
         Начнём?
       </button>
@@ -376,7 +400,7 @@
   </main>
 
   <script>
-    const CACHE_VER = '3';
+    const CACHE_VER = '4';
 
     const SLIDES = [
       { id: 1,  src: './images/1.webp',  delay: null, button: 'Начнём?', effect: 'fade' },
@@ -509,12 +533,17 @@
         actionBtn.classList.remove('visible', 'subtle');
         backBtn.classList.remove('visible');
 
+        const isOverlay = SLIDES[index].effect === 'overlay';
+
         if (currentIndex >= 0 && slideElements[currentIndex]) {
           const prevEl = slideElements[currentIndex];
           prevEl.classList.remove('active');
-          if (SLIDES[index].effect !== 'overlay') {
+          if (isOverlay) {
+            prevEl.classList.add('underlay');
+            setTimeout(() => prevEl.classList.remove('underlay'), 700);
+          } else {
             prevEl.classList.add('leaving');
-            setTimeout(() => prevEl.classList.remove('leaving'), 1100);
+            setTimeout(() => prevEl.classList.remove('leaving'), 1000);
           }
         }
 
@@ -522,8 +551,11 @@
         const slideData = SLIDES[currentIndex];
         const nextEl = slideElements[currentIndex];
 
+        nextEl.classList.remove('leaving', 'underlay');
+        nextEl.classList.add('preparing');
         void nextEl.offsetWidth;
         nextEl.classList.add('active');
+        nextEl.classList.remove('preparing');
 
         const pct = ((currentIndex + 1) / SLIDES.length) * 100;
         progressFill.style.width = `${pct}%`;
@@ -551,7 +583,6 @@
         }
       }
 
-      // Найти ближайший предыдущий слайд, на котором была кнопка
       function goBack() {
         if (currentIndex <= 0) return;
         for (let i = currentIndex - 1; i >= 0; i--) {
