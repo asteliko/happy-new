@@ -85,6 +85,12 @@
                   transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Появление бабла поверх предыдущего кадра без сдвига */
+    .slide.effect-overlay {
+      transform: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .slide.active {
       opacity: 1;
       transform: translateY(0) scale(1);
@@ -126,6 +132,26 @@
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(255,255,255,0.65), #ffffff);
       transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #sound-btn {
+      position: absolute;
+      top: max(22px, calc(env(safe-area-inset-top) + 12px));
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(18, 18, 20, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 35;
+      cursor: pointer;
     }
 
     #snow-canvas {
@@ -224,6 +250,9 @@
       <div class="progress-bar-fill" id="progress-fill"></div>
     </div>
 
+    <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
+    <button type="button" id="sound-btn" aria-label="Включить или выключить звук">🔊</button>
+
     <div id="slides-stage"></div>
     <canvas id="snow-canvas"></canvas>
 
@@ -241,7 +270,7 @@
 
       // Вступление
       { id: 2,  src: './images/2.webp',  delay: 1200, button: null,      effect: 'fade' },
-      { id: 3,  src: './images/3.webp',  delay: null, button: 'Дальше',  effect: 'slide-up' },
+      { id: 3,  src: './images/3.webp',  delay: null, button: 'Дальше',  effect: 'overlay' },
 
       // Серия 1: Супер водитель
       { id: 4,  src: './images/4.webp',  delay: 1200, button: null,      effect: 'fade' },
@@ -301,6 +330,16 @@
       const stage = document.getElementById('slides-stage');
       const actionBtn = document.getElementById('action-btn');
       const progressFill = document.getElementById('progress-fill');
+      const bgMusic = document.getElementById('bg-music');
+      const soundBtn = document.getElementById('sound-btn');
+
+      bgMusic.volume = 0.25;
+      let isMuted = false;
+      soundBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        bgMusic.muted = isMuted;
+        soundBtn.textContent = isMuted ? '🔇' : '🔊';
+      });
 
       let currentIndex = -1;
       let autoTimer = null;
@@ -313,6 +352,8 @@
           el.classList.add('effect-slide-up');
         } else if (slideData.effect === 'medal') {
           el.classList.add('effect-medal');
+        } else if (slideData.effect === 'overlay') {
+          el.classList.add('effect-overlay');
         }
         el.dataset.index = idx;
 
@@ -340,8 +381,10 @@
         if (currentIndex >= 0 && slideElements[currentIndex]) {
           const prevEl = slideElements[currentIndex];
           prevEl.classList.remove('active');
-          prevEl.classList.add('leaving');
-          setTimeout(() => prevEl.classList.remove('leaving'), 1100);
+          if (SLIDES[index].effect !== 'overlay') {
+            prevEl.classList.add('leaving');
+            setTimeout(() => prevEl.classList.remove('leaving'), 1100);
+          }
         }
 
         currentIndex = index;
@@ -377,6 +420,10 @@
       actionBtn.addEventListener('click', () => {
         const currentSlide = SLIDES[currentIndex];
         if (!currentSlide) return;
+
+        if (currentIndex === 0 && bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+        }
 
         if (currentSlide.restartOnClick) {
           goToSlide(0);
