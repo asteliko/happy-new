@@ -179,11 +179,10 @@
       z-index: 1;
     }
 
-    /* contain гарантирует, что картинка не обрежется ни на одном экране */
     .slide img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center;
       display: block;
       -webkit-user-drag: none;
@@ -211,23 +210,7 @@
     }
 
     #sound-btn {
-      display: none; /* Убери эту строчку, когда зальёшь music.mp3 */
-      position: absolute;
-      top: max(22px, calc(env(safe-area-inset-top) + 12px));
-      right: 16px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(18, 18, 20, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #fff;
-      font-size: 16px;
-      align-items: center;
-      justify-content: center;
-      z-index: 35;
-      cursor: pointer;
+      display: none;
     }
 
     #snow-canvas {
@@ -353,9 +336,6 @@
       <div class="progress-bar-fill" id="progress-fill"></div>
     </div>
 
-    <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
-    <button type="button" id="sound-btn" aria-label="Включить или выключить звук">🔊</button>
-
     <div id="slides-stage"></div>
     <canvas id="snow-canvas"></canvas>
 
@@ -438,18 +418,8 @@
       const preloader = document.getElementById('preloader');
       const loaderRingFill = document.getElementById('loader-ring-fill');
       const loaderPercent = document.getElementById('loader-percent');
-      const bgMusic = document.getElementById('bg-music');
-      const soundBtn = document.getElementById('sound-btn');
 
       const RING_CIRCUMFERENCE = 326.72; // 2 * PI * 52
-
-      bgMusic.volume = 0.25;
-      let isMuted = false;
-      soundBtn.addEventListener('click', () => {
-        isMuted = !isMuted;
-        bgMusic.muted = isMuted;
-        soundBtn.textContent = isMuted ? '🔇' : '🔊';
-      });
 
       let currentIndex = -1;
       let autoTimer = null;
@@ -565,8 +535,14 @@
         const currentSlide = SLIDES[currentIndex];
         if (!currentSlide) return;
 
-        if (currentIndex === 0 && bgMusic.paused) {
-          bgMusic.play().catch(() => {});
+        // Полноэкранный режим на Android поверх панелей браузера
+        if (currentIndex === 0) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
         }
 
         if (currentSlide.restartOnClick) {
