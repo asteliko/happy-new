@@ -78,17 +78,10 @@
       transform: translateY(20px) scale(1);
     }
 
-    /* Более плавный и мягкий переход для кадра с поднятой медалькой */
-    .slide.effect-medal {
-      transform: translateY(14px) scale(1);
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Появление бабла поверх предыдущего кадра без сдвига */
+    /* Мягкое появление текста/бабла поверх предыдущего кадра без сдвига */
     .slide.effect-overlay {
       transform: none;
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .slide.active {
@@ -264,6 +257,9 @@
   </main>
 
   <script>
+    // Поменяй цифру (например, на '3'), если снова обновишь картинки
+    const CACHE_VER = '2';
+
     const SLIDES = [
       // Обложка / прелоадер
       { id: 1,  src: './images/1.webp',  delay: null, button: 'Начнём?', effect: 'fade' },
@@ -274,42 +270,42 @@
 
       // Серия 1: Супер водитель
       { id: 4,  src: './images/4.webp',  delay: 1200, button: null,      effect: 'fade' },
-      { id: 5,  src: './images/5.webp',  delay: 1800, button: null,      effect: 'medal' },
+      { id: 5,  src: './images/5.webp',  delay: 1800, button: null,      effect: 'overlay' },
       { id: 6,  src: './images/6.webp',  delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 2: Своего рода грузовичок
       { id: 7,  src: './images/7.webp',  delay: 1200, button: null,      effect: 'fade' },
-      { id: 8,  src: './images/8.webp',  delay: 1800, button: null,      effect: 'medal' },
+      { id: 8,  src: './images/8.webp',  delay: 1800, button: null,      effect: 'overlay' },
       { id: 9,  src: './images/9.webp',  delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 3: Всадник без страха
       { id: 10, src: './images/10.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 11, src: './images/11.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 11, src: './images/11.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 12, src: './images/12.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 4: Стальной характер
       { id: 13, src: './images/13.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 14, src: './images/14.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 14, src: './images/14.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 15, src: './images/15.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 5: Ногав года
       { id: 16, src: './images/16.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 17, src: './images/17.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 17, src: './images/17.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 18, src: './images/18.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 6: Здоровье +100%
       { id: 19, src: './images/19.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 20, src: './images/20.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 20, src: './images/20.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 21, src: './images/21.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 7: Возвращение легенды
       { id: 22, src: './images/22.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 23, src: './images/23.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 23, src: './images/23.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 24, src: './images/24.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Серия 8: Без мам, пап и ипотеки
       { id: 25, src: './images/25.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 26, src: './images/26.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 26, src: './images/26.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 27, src: './images/27.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Интрига
@@ -317,7 +313,7 @@
 
       // Серия 9: Муж года
       { id: 29, src: './images/29.webp', delay: 1200, button: null,      effect: 'fade' },
-      { id: 30, src: './images/30.webp', delay: 1800, button: null,      effect: 'medal' },
+      { id: 30, src: './images/30.webp', delay: 1800, button: null,      effect: 'overlay' },
       { id: 31, src: './images/31.webp', delay: null, button: 'Дальше',  effect: 'slide-up' },
 
       // Финал
@@ -350,15 +346,13 @@
         el.className = 'slide';
         if (slideData.effect === 'slide-up') {
           el.classList.add('effect-slide-up');
-        } else if (slideData.effect === 'medal') {
-          el.classList.add('effect-medal');
         } else if (slideData.effect === 'overlay') {
           el.classList.add('effect-overlay');
         }
         el.dataset.index = idx;
 
         const img = document.createElement('img');
-        img.src = slideData.src;
+        img.src = `${slideData.src}?v=${CACHE_VER}`;
         img.alt = `Слайд ${slideData.id}`;
         img.decoding = 'async';
         img.loading = 'eager';
