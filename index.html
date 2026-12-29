@@ -53,6 +53,87 @@
       }
     }
 
+    /* Прелоадер с ёлочкой */
+    #preloader {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #b80c24 0%, #5a040f 100%);
+      color: #ffffff;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
+    }
+
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .tree-loader-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .loader-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .loader-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 4;
+    }
+
+    .loader-ring-fill {
+      fill: none;
+      stroke: #fff3d1;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 326.72;
+      stroke-dashoffset: 326.72;
+      transition: stroke-dashoffset 0.25s ease-out;
+      filter: drop-shadow(0 0 6px rgba(255, 243, 209, 0.55));
+    }
+
+    .tree-icon {
+      width: 58px;
+      height: 58px;
+      animation: treePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes treePulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(255, 215, 130, 0.25)); }
+      50%      { transform: scale(1.07); filter: drop-shadow(0 0 16px rgba(255, 215, 130, 0.55)); }
+    }
+
+    .loader-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.94);
+      margin-bottom: 6px;
+    }
+
+    .loader-percent {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.65);
+      font-variant-numeric: tabular-nums;
+    }
+
     #slides-stage {
       position: absolute;
       inset: 0;
@@ -98,10 +179,12 @@
       z-index: 1;
     }
 
+    /* contain гарантирует, что картинка не обрежется ни на одном экране */
     .slide img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center;
       display: block;
       -webkit-user-drag: none;
     }
@@ -128,6 +211,7 @@
     }
 
     #sound-btn {
+      display: none; /* Убери эту строчку, когда зальёшь music.mp3 */
       position: absolute;
       top: max(22px, calc(env(safe-area-inset-top) + 12px));
       right: 16px;
@@ -140,7 +224,6 @@
       -webkit-backdrop-filter: blur(8px);
       color: #fff;
       font-size: 16px;
-      display: flex;
       align-items: center;
       justify-content: center;
       z-index: 35;
@@ -160,7 +243,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: max(28px, env(safe-area-inset-bottom, 24px));
+      bottom: max(20px, env(safe-area-inset-bottom, 16px));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -239,6 +322,33 @@
 </head>
 <body>
   <main id="app" aria-label="Новогодняя открытка для Дани">
+    <!-- Прелоадер с ёлочкой и кольцом прогресса -->
+    <div id="preloader" role="status" aria-live="polite">
+      <div class="tree-loader-wrap">
+        <svg class="loader-ring" viewBox="0 0 120 120">
+          <circle class="loader-ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="loader-ring-fill" id="loader-ring-fill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <svg class="tree-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Звезда -->
+          <path d="M32 6L34.3 12.2L40.8 12.4L35.7 16.4L37.5 22.7L32 19L26.5 22.7L28.3 16.4L23.2 12.4L29.7 12.2L32 6Z" fill="#FFE699"/>
+          <!-- Ярусы ёлки -->
+          <path d="M32 16L18 32H46L32 16Z" fill="#2E8B57"/>
+          <path d="M32 25L14 43H50L32 25Z" fill="#257749"/>
+          <path d="M32 34L10 53H54L32 34Z" fill="#1D633C"/>
+          <!-- Шарики -->
+          <circle cx="28" cy="30" r="2.2" fill="#FFD166"/>
+          <circle cx="38" cy="39" r="2.5" fill="#FF6B6B"/>
+          <circle cx="23" cy="46" r="2.4" fill="#FFF3D1"/>
+          <circle cx="42" cy="49" r="2.2" fill="#FFD166"/>
+          <!-- Ствол -->
+          <rect x="28" y="53" width="8" height="6" rx="1.5" fill="#6E4427"/>
+        </svg>
+      </div>
+      <div class="loader-title">Готовим открытку...</div>
+      <div class="loader-percent" id="loader-percent">0%</div>
+    </div>
+
     <div class="progress-bar-wrap" aria-hidden="true">
       <div class="progress-bar-fill" id="progress-fill"></div>
     </div>
@@ -257,7 +367,6 @@
   </main>
 
   <script>
-    // Поменяй цифру (например, на '3'), если снова обновишь картинки
     const CACHE_VER = '2';
 
     const SLIDES = [
@@ -326,8 +435,13 @@
       const stage = document.getElementById('slides-stage');
       const actionBtn = document.getElementById('action-btn');
       const progressFill = document.getElementById('progress-fill');
+      const preloader = document.getElementById('preloader');
+      const loaderRingFill = document.getElementById('loader-ring-fill');
+      const loaderPercent = document.getElementById('loader-percent');
       const bgMusic = document.getElementById('bg-music');
       const soundBtn = document.getElementById('sound-btn');
+
+      const RING_CIRCUMFERENCE = 326.72; // 2 * PI * 52
 
       bgMusic.volume = 0.25;
       let isMuted = false;
@@ -340,7 +454,26 @@
       let currentIndex = -1;
       let autoTimer = null;
       const slideElements = [];
+      let loadedCount = 0;
+      let appStarted = false;
 
+      function updateLoaderProgress() {
+        loadedCount++;
+        const ratio = Math.min(1, loadedCount / SLIDES.length);
+        const pct = Math.round(ratio * 100);
+        loaderRingFill.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - ratio)}`;
+        loaderPercent.textContent = `${pct}% (${loadedCount}/${SLIDES.length})`;
+
+        if (loadedCount >= SLIDES.length && !appStarted) {
+          appStarted = true;
+          setTimeout(() => {
+            preloader.classList.add('hidden');
+            goToSlide(0);
+          }, 300);
+        }
+      }
+
+      // Создаём слайды и ждём полную загрузку + декодирование каждой картинки
       SLIDES.forEach((slideData, idx) => {
         const el = document.createElement('div');
         el.className = 'slide';
@@ -352,10 +485,27 @@
         el.dataset.index = idx;
 
         const img = document.createElement('img');
-        img.src = `${slideData.src}?v=${CACHE_VER}`;
         img.alt = `Слайд ${slideData.id}`;
         img.decoding = 'async';
         img.loading = 'eager';
+
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          updateLoaderProgress();
+        };
+
+        img.onload = () => {
+          if (img.decode) {
+            img.decode().then(done).catch(done);
+          } else {
+            done();
+          }
+        };
+        img.onerror = done;
+
+        img.src = `${slideData.src}?v=${CACHE_VER}`;
 
         el.appendChild(img);
         stage.appendChild(el);
@@ -426,7 +576,6 @@
         }
       });
 
-      goToSlide(0);
       initSnow();
     })();
 
